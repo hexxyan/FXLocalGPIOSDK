@@ -1,0 +1,36 @@
+# System
+.DS_Store
+
+# C# / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# C / C++ / CMake
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.o
+*.so
+*.a
+*.dylib
+*.dll
+*.exe
+compile_commands.json
+
+# Build Scripts Output & Temporary Dirs
+release/
+tmp_dotnet_build/
+tmp_sdk_build/
+
+# Docker
+.docker/
+
+# Editor
+.vscode/
+.idea/

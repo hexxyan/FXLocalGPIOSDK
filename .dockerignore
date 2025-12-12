@@ -1,0 +1,11 @@
+build/
+tmp_dotnet_build/
+tmp_sdk_build/
+release/
+.git/
+*.o
+*.so
+*.dll
+*.exe
+bin/
+obj/
