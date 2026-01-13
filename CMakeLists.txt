@@ -7,6 +7,7 @@ include_directories(include)
 add_library(fxlocalgpio SHARED
     src/fx_local_gpio.c
     src/drivers/rk3506_20I12O_drv.c
+    src/drivers/rk3506_20I12O_remap_drv.c
 )
 
 target_link_libraries(fxlocalgpio pthread)

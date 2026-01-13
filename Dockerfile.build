@@ -2,12 +2,14 @@ FROM ubuntu:20.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# 安装交叉编译工具链
+# 安装交叉编译工具链 (ARM32 + ARM64)
 RUN apt-get update && apt-get install -y \
     cmake \
     build-essential \
     gcc-arm-linux-gnueabihf \
     g++-arm-linux-gnueabihf \
+    gcc-aarch64-linux-gnu \
+    g++-aarch64-linux-gnu \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src

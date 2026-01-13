@@ -2,6 +2,14 @@
 
 所有主要的更改都将记录在这个文件中。
 
+## [1.0.0.1] - 2026-01-13
+
+### ⚡ 变更 (Changed)
+- **Signal Inversion**: 针对 RK3506_20I12O 驱动，自动将硬件 Active Low (NPN) 信号反相为 Active High。
+    - 变更前: 无信号=1, 有信号=0
+    - 变更后: 无信号=0, 有信号=1 (符合直觉)
+- **Pin Mapping**: 移除 SDK 内部的软重映射逻辑，适配最新的 BSP 设备树 (完全 1:1 映射)。
+
 ## [1.0.0.0] - 2025-12-12
 
 ### ✨ Highlights
@@ -17,7 +25,8 @@ FXLocalGPIO SDK 的首个发布版本 (Initial Release)。
     - `SlidingWindow` (滑动窗口模式 - 推荐)
     - `Count` (计数滤波)
     - `TimeThreshold` (时间阈值滤波)
-- **Pin Mapping**: 针对 `RK3506_20I12O` 硬件，在驱动层实现了丝印 (I00-I19) 到物理 GPIO 的自动重映射。
+- **Pin Mapping**: 由 BSP 设备树原生支持，SDK 直接 1:1 映射，无额外重排逻辑。
+- **Signal Inversion**: 自动将硬件 Active Low (NPN 传感器) 转换为应用层 Active High 语义。
 
 #### C# Wrapper (.NET 8.0)
 - **Object-Oriented API**: 提供 `FXLocalGPIOSDKWrapper.dll`，完全面向对象封装 (`IDisposable`, Events)。

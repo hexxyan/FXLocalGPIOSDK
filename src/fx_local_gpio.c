@@ -78,7 +78,8 @@ static pthread_mutex_t g_filter_mutex = PTHREAD_MUTEX_INITIALIZER;
 static gpio_driver_t* current_driver = NULL;
 
 // 驱动声明
-extern gpio_driver_t rk3506_driver; // 定义在 drivers/rk3506_20I12O_drv.c
+extern gpio_driver_t rk3506_driver;       // defined in drivers/rk3506_20I12O_drv.c
+extern gpio_driver_t rk3506_remap_driver; // defined in drivers/rk3506_20I12O_remap_drv.c
 
 // 回调状态
 static fx_gpio_input_callback_t global_callback = NULL;
@@ -324,22 +325,26 @@ int fx_gpio_init(const char* driver_name) {
     if (!driver_name) return -1;
 
     // 驱动选择逻辑
-    // 目前 RK3506 系列共用同一个内核驱动
     if (strcasecmp(driver_name, "rk3506") == 0 || 
         strcasecmp(driver_name, "RK3506_20I12O") == 0) {
         current_driver = &rk3506_driver;
+    } else if (strcasecmp(driver_name, "RK3506_20I12O_REMAP") == 0) {
+        current_driver = &rk3506_remap_driver;
     } else {
         fprintf(stderr, "[FXLocalGPIO] 未知驱动: %s\n", driver_name);
         return -1; 
     }
 
-    return current_driver->init();
+    if (current_driver && current_driver->init) {
+        return current_driver->init();
+    }
+    return -1;
 }
 
 int fx_gpio_deinit(void) {
     fx_gpio_stop_monitoring();
     
-    if (current_driver) {
+    if (current_driver && current_driver->deinit) {
         return current_driver->deinit();
     }
     return 0;

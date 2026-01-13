@@ -72,29 +72,22 @@ static int rk3506_set_batch_output(uint32_t mask, uint32_t value) {
     return 0;
 }
 
-static const int RK3506_INPUT_MAP[32] = {
-    0, 1, 2, 3, 4, 5,       // I00-I05 -> Phy 0-5
-    12, 13, 14, 15,         // I06-I09 -> Phy 12-15
-    6, 7, 8, 9, 10, 11,     // I10-I15 -> Phy 6-11
-    16, 17, 18, 19,         // I16-I19 -> Phy 16-19
-    // Remaining pins map 1:1 or unused
-    20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
-};
+// 输入信号反相处理说明:
+// 硬件采用 NPN 型传感器 + 上拉电阻设计 (Active Low)
+// 无信号时 GPIO = 1 (高电平), 有信号时 GPIO = 0 (低电平)
+// 为提供直观的应用层语义 (有信号=1, 无信号=0), SDK 在此处做取反处理
 
 // 单点读
 static int rk3506_get_input(int index) {
     if (fd < 0) return -ENODEV;
     if (index < 0 || index >= 32) return -EINVAL;
 
-    // Remap user index to physical index
-    uint32_t phy_index = RK3506_INPUT_MAP[index];
-    
-    // For ioctl, we pass the physical bit index
-    uint32_t val = phy_index; 
+    uint32_t val = index; 
     if (ioctl(fd, GPIO_IOC_GET_INPUT_BIT, &val) < 0) {
         return -errno;
     }
-    return val; // 返回 0 或 1
+    // 反相: 硬件 Active Low → 应用层 Active High
+    return val ? 0 : 1;
 }
 
 // 获取全部状态
@@ -106,21 +99,8 @@ static int rk3506_get_all(uint32_t* inputs, uint32_t* outputs) {
         return -errno;
     }
     
-    if (inputs) {
-        uint32_t raw_inputs = status.inputs;
-        uint32_t mapped_inputs = 0;
-        
-        // Reconstruct inputs bitmask based on user mapping
-        // Bit 'i' in mapped_inputs corresponds to User Index 'i' (Enclosure I00..Ixx)
-        // We look at bit 'map[i]' in raw_inputs
-        for (int i = 0; i < 32; i++) {
-            if (raw_inputs & (1U << RK3506_INPUT_MAP[i])) {
-                mapped_inputs |= (1U << i);
-            }
-        }
-        *inputs = mapped_inputs;
-    }
-    
+    // 输入信号反相 (Active Low → Active High)
+    if (inputs) *inputs = ~status.inputs;
     if (outputs) *outputs = status.outputs;
     return 0;
 }
